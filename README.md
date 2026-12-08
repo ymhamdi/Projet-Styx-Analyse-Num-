@@ -1,230 +1,269 @@
 <div align="center">
 
-# Équation de la chaleur 1D · Différences finies
+# Résolution numérique de l'équation de la chaleur par différences finies
 
-### 101 °C à 0,90 m. Résolu, vérifié, tracé en une commande.
+### 101 °C à 0,90 m. Résolu sous Scilab, vérifié contre la solution exacte.
 
-Un script Scilab résout la chaleur stationnaire d²T/dx² = −q/k sur 1 m, avec un schéma centré à 3 points. Il vérifie la matrice, compare chaque solution à la solution exacte, mesure l'ordre de convergence et trace tout.
+Le code et les résultats du rapport de projet de travaux pratiques d'analyse numérique : une barre de 1 m, chauffée de l'intérieur, ses deux extrémités à 20 °C et 100 °C. On remplace d²T/dx² = −q/k par un système linéaire tridiagonal, on le résout, on valide, on mesure l'erreur et l'influence de chaque paramètre.
 
-**TP Analyse Numérique · INSAT**
+**Université de Carthage · INSAT · Filière Informatique Industrielle et Automatique, 3e année · Groupe IIA 3/2 · 2026-2027**
 
-[Démarrage rapide](#démarrage-rapide) · [Essayez en 5 minutes](#essayez-en-5-minutes) · [Tous les tableaux](outputs/tables_results.txt) · [Faits et sources](docs/readme-facts.md) · [Crédits et usage de l'IA](#crédits-et-usage-de-lia)
+[Démarrage rapide](#démarrage-rapide) · [Le rapport et ce dépôt](#le-rapport-et-ce-dépôt) · [Écarts avec le rapport](#écarts-avec-le-rapport) · [Sortie console](resultats/console_projet_chaleur.txt) · [Faits et sources](docs/readme-facts.md) · [Équipe](#équipe)
 
 </div>
 
-![Le tableau de bord 2 × 3 produit par le script : profil de référence avec Tmax = 101 °C à x = 0,90 m, validation contre la solution exacte pour N = 10 à 100, convergence de l'erreur en log-log, influence de la source q, influence de la conductivité k, et Tmax et temps de calcul selon N](assets/readme/hero-dashboard.png)
+<p align="center"><img src="resultats/figures/figure6_simulation_chaleur.png" alt="Sortie de simulation_chaleur(1, 20, 100, 50, 10000, 100) : le profil T(x) en rouge monte de 20 °C en x = 0 jusqu'à un maximum marqué d'un cercle, puis redescend à 100 °C en x = 1 m ; la légende indique « Tmax = 101.00 °C en x = 0.900 m »"><br><sub>Figure 6 du rapport · sortie de <code>simulation_chaleur(1, 20, 100, 50, 10000, 100)</code></sub></p>
 
 <div align="center">
 
-**18 / 18** contrôles de la matrice « OK »¹ · **1,1·10⁻¹² °C** d'erreur max sur les sources du TP² · **p = 2,00** sur une source sinusoïdale³ · **101 °C** à **0,90 m** pour N = 10 à 500 · **1** commande, **8 s**, **0** dépendance hors Scilab⁴
+**101 °C** à **x = 0,9 m** · **≤ 1,1·10⁻¹² °C** d'erreur sur les deux sources du sujet¹ · **p = 2,00** sur l'expérience libre² · **3** fichiers Scilab, **0** dépendance hors Scilab
 
-<sub>¹ Contrôles imprimés par le script, pas une suite de tests. ² Le schéma est exact pour ces deux sources : c'est l'arrondi machine, pas une convergence. ³ Complément ajouté hors énoncé ; sur la source linéaire du TP, l'ordre n'est pas mesurable. ⁴ Mesuré sur un portable Windows 11, Scilab 2027.0.0. Chaque nombre de cette page a sa source dans <a href="docs/readme-facts.md">docs/readme-facts.md</a>.</sub>
+<sub>¹ Le schéma est exact pour ces sources : l'écart restant est l'arrondi machine. ² Source sinusoïdale q0 sin(πx/L), section 10 du rapport. Chaque nombre de cette page a sa source dans <a href="docs/readme-facts.md">docs/readme-facts.md</a>.</sub>
 
 </div>
 
 ---
 
-## Où la barre est-elle la plus chaude ?
+## Le problème
 
-<img src="assets/readme/profil-reference.png" align="right" width="44%" alt="Profil de référence pour N = 20 : la température monte de 20 °C en x = 0 à un maximum de 101 °C en x = 0,90 m, puis redescend à 100 °C en x = 1 m">
+On étudie la distribution de température T(x) dans une **barre métallique homogène et fine**, de longueur L, dont les deux extrémités sont maintenues à des températures fixées. La barre est le siège d'une source de chaleur de puissance volumique q, et le régime est supposé permanent :
 
-Prenez une barre de 1 m. Un bout est tenu à 20 °C, l'autre à 100 °C. Elle chauffe aussi de l'intérieur, à 10 000 W/m³, avec une conductivité k = 50 W/(m·K).
+d²T/dx² = −q/k, 0 < x < L, T(0) = T0, T(L) = TL
 
-Le point le plus chaud n'est pas au bout chaud. Il est à **x = 0,90 m**, à **101 °C**.
+| L | T0 | TL | k | q |
+|---|---|---|---|---|
+| 1 m | 20 °C | 100 °C | 50 W m⁻¹ K⁻¹ | 10 000 W m⁻³ |
 
-### Maintenant, changez un réglage.
-
-- **Doublez la source** (q = 20 000 W/m³) : le pic recule à 0,70 m et monte à 118 °C.
-- **Prenez un matériau 5 fois moins conducteur** (k = 10) : le pic passe à 0,58 m et 188,2 °C.
-- **Raffinez le maillage** de 10 à 500 subdivisions : le pic ne bouge pas. Le calcul passe de 41 µs à 6,9 ms par résolution.
-
-**Ce dépôt calcule ces réponses en une commande Scilab, vérifie chacune contre la solution exacte, et dit ce que vaut chaque chiffre.**
-
-<br clear="right">
-
-<sub>À droite : le profil de référence, N = 20, « Tmax = 101.00 °C en x = 0.90 m ». La barre est une illustration : le TP définit un domaine 1D de 1 m, pas un objet.</sub>
+Le problème a une solution exacte, ce qui permet de valider la méthode. Mais la démarche, remplacer l'équation différentielle par un système linéaire, sert aussi là où aucune solution exacte n'existe.
 
 ---
 
-## 01 · Une équation. Une matrice tridiagonale.
+## 1–2 · Discrétisation et système linéaire
 
 <p align="center"><img src="assets/readme/diagram-stencil.svg" width="100%" alt="Du maillage au système A·T = b : les nœuds x0 à xN, les deux bords imposés à 20 °C et 100 °C, le schéma à 3 points de poids 1, −2, 1, et l'exemple N = 5 où A est 4 × 4 et b vaut −28, −8, −8, −108"></p>
 
-Le domaine [0, L] est coupé en N subdivisions de pas h = L/N. En chaque nœud intérieur, la dérivée seconde devient un schéma centré à 3 points. On obtient N − 1 équations : un système A·T = b de taille (N − 1) × (N − 1). Les températures des bords passent dans b.
+[0, L] est divisé en N sous-intervalles de pas h = L/N, avec xi = ih. Le développement de Taylor donne
 
-Le script vérifie `matrice_chaleur(N)` pour N = 5, 10 et 20 (Partie III, Q10–Q11) :
+(Ti−1 − 2Ti + Ti+1)/h² = T''(xi) + (h²/12)·T⁽⁴⁾(xi) + O(h⁴)
 
-| Contrôle | Règle | Résultat (N = 5, 10, 20) |
-|---|---|---|
-| Taille | (N − 1) × (N − 1) | « OK » × 3 |
-| Diagonale | −2 partout | « OK » × 3 |
-| Sur- et sous-diagonale | 1 partout | « OK » × 6 |
-| Ailleurs | 0, soit 3(N − 1) − 2 coefficients non nuls | « OK » × 3 |
-| Symétrie | A = Aᵀ | « OK » × 3 |
-| Valeurs propres | −4 sin²(jπ/2N), j = 1 … N − 1 | écart ≤ 2,0·10⁻¹⁵ |
-| Second membre, N = 5 | [−28, −8, −8, −108] | identique |
+L'approximation est d'ordre 2, et l'erreur est nulle quand T est un polynôme de degré ≤ 3. En chaque point intérieur : Ti−1 − 2Ti + Ti+1 = −qh²/k, soit N − 1 équations A·T = b, avec A tridiagonale (−2 sur la diagonale, 1 à côté).
 
-Ces contrôles sont imprimés dans [`outputs/tables_results.txt`](outputs/tables_results.txt). Un « ECHEC » ne stoppe pas le script : ce ne sont pas des tests automatiques.
+Pour N = 5, qh²/k = 10 000 × 0,04 / 50 = 8 (Tableau 1 du rapport) :
+
+| Ligne | Source | Condition à gauche | Condition à droite | bi |
+|---|---|---|---|---|
+| 1 | −8 | −T0 = −20 | 0 | **−28** |
+| 2 | −8 | 0 | 0 | **−8** |
+| 3 | −8 | 0 | 0 | **−8** |
+| 4 | −8 | 0 | −TL = −100 | **−108** |
 
 ---
 
-## 02 · Une parabole. Retrouvée à 10⁻¹³ près.
+## 3–4 · Construction et résolution sous Scilab
+
+Toutes les fonctions sont dans [`chaleur.sci`](chaleur.sci) :
+
+| Fonction | Rôle | Section |
+|---|---|---|
+| `matrice_chaleur(N)` | A, de taille (N − 1) × (N − 1) : −2·I + diag(1, ±1) | 3.1 |
+| `second_membre(N, L, T0, TL, q, k)` | b pour une source uniforme | 3.2 |
+| `resolution_chaleur(N, L, T0, TL, q, k, source)` | pas, maillage x = (0:N)'·h, A, b, A \ b, puis [T0; T_int; TL]. `source` vaut `"uniforme"` (défaut) ou `"variable"` | 4 |
+| `T_exacte(x, L, T0, TL, q, k)` | solution exacte, source uniforme | 6 |
+| `second_membre_variable(N, L, T0, TL, q0, k)` | b pour q(x) = q0 (1 + x/L) | 7.1 |
+| `T_exacte_variable(x, L, T0, TL, q0, k)` | solution exacte, source variable | 7.1 |
+| `simulation_chaleur(L, T0, TL, k, q, N)` | tout le calcul, Tmax, xmax et le tracé | 9 |
+
+A \ b applique une factorisation LU avec pivot partiel. Pour N = 5, `projet_chaleur.sce` affiche **(T0, …, T5) = (20, 52, 76, 92, 100, 100) °C**.
+
+---
+
+## 5–6 · Première simulation et validation
 
 <table>
 <tr>
-<td width="58%"><img src="assets/readme/validation-exacte.png" alt="Partie VI : la solution exacte en trait noir passe par le centre des marqueurs des solutions numériques pour N = 10, 20, 50 et 100 ; l'écart maximal affiché est 7.1e-13 °C"></td>
-<td>
+<td width="50%"><img src="resultats/figures/figure1_partie5_N20.png" alt="Figure 1, Partie V, N = 20 : la température monte de 20 °C en x = 0, de plus en plus lentement, atteint 101 °C vers x = 0,9 m puis redescend à 100 °C en x = 1 m"></td>
+<td width="50%"><img src="resultats/figures/figure2_validation_exacte.png" alt="Figure 2, Partie VI : la solution exacte en trait noir et les solutions numériques pour N = 10, 20, 50 et 100 sont superposées sur toute la barre"></td>
+</tr>
+<tr>
+<td align="center"><sub>Figure 1 · Distribution de température, N = 20</sub></td>
+<td align="center"><sub>Figure 2 · Solution exacte et N = 10, 20, 50, 100</sub></td>
+</tr>
+</table>
 
-Avec q constant, la solution exacte est une parabole (Partie VI) :
+- **La température n'est pas monotone.** Elle monte de 20 °C à un maximum de **101 °C en x = 0,9 m**, puis redescend à 100 °C en x = L. Le profil est concave, comme l'impose T'' = −q/k < 0 : une partie de la chaleur sort par l'extrémité droite, alors même que c'est la plus chaude des deux.
+- **Solution exacte :** Texact(x) = −q/(2k)·x² + ((TL − T0)/L + qL/(2k))·x + T0, soit **−100x² + 180x + 20**. Son maximum est en x = 0,9 m, à 101 °C.
+- **Les courbes sont confondues pour tous les N.** Texact est un polynôme de degré 2, donc T⁽⁴⁾ = 0 : le schéma est exact aux nœuds. Seul reste l'arrondi flottant, de l'ordre de 10⁻¹³.
 
-Tex(x) = −q/(2k)·x² + ((TL − T0)/L + qL/(2k))·x + T0
+---
 
-Le script la superpose aux solutions numériques pour N = 10, 20, 50 et 100. L'écart maximal est **7,1·10⁻¹³ °C**, pour N = 100. La figure l'affiche : « max |Tex - Tnum| = 7.1e-13 °C ».
+## 7 · Étude de l'erreur
 
-Les marqueurs sont emboîtés, du cercle creux (N = 10) au point (N = 100), pour rester lisibles là où les maillages partagent des nœuds.
+E_N = maxᵢ |Texact(xi) − Tnum(xi)|, et l'ordre apparent p = ln(E_N / E_2N) / ln(h_N / h_2N).
+
+<table>
+<tr>
+<td width="40%" valign="top">
+
+**Source uniforme** (Tableau 2)
+
+| N | h (m) | E_N (°C) |
+|---|---|---|
+| 10 | 0,1 | 1,4211e-14 |
+| 20 | 0,05 | 2,8422e-14 |
+| 40 | 0,025 | 5,4001e-13 |
+| 80 | 0,0125 | 6,1107e-13 |
+| 160 | 0,00625 | 9,2371e-13 |
+
+</td>
+<td width="60%" valign="top">
+
+**Source variable q0 (1 + x/L)** (Tableau 3)
+
+| N | E_N, ce dépôt | p | E_N, rapport | p, rapport |
+|---|---|---|---|---|
+| 10 | 2,8422e-14 | −0,585 | 4,2633e-14 | 0,000 |
+| 20 | 4,2633e-14 | −3,737 | 4,2633e-14 | −3,737 |
+| 40 | 5,6843e-13 | −0,379 | 5,6843e-13 | −0,433 |
+| 80 | 7,3896e-13 | −0,547 | 7,6739e-13 | −0,549 |
+| 160 | 1,0800e-12 | – | 1,1227e-12 | – |
 
 </td>
 </tr>
 </table>
 
----
+<p align="center"><img src="assets/readme/diagram-exactness.svg" width="100%" alt="Le terme de troncature (h²/12)·d⁴T/dx⁴ est nul pour la source uniforme (Texact de degré 2, E_N ≤ 9,2·10⁻¹³ °C) et pour la source variable (Texact de degré 3, E_N ≤ 1,1·10⁻¹² °C) ; il ne l'est pas pour la source sinusoïdale de l'expérience libre, où p = 2,00"></p>
 
-## 03 · Pas d'ordre à mesurer. Puis l'ordre 2.
-
-La Partie VII demande l'ordre de convergence p = ln(E_N / E_2N) / ln(h_N / h_2N) pour la source q(x) = q0 (1 + x/L). Résultat : l'erreur ne diminue pas quand h diminue.
+Dans les deux cas, l'erreur reste au niveau de la précision machine et croît un peu avec N : un système plus grand accumule plus d'arrondis. Pour la source variable, Texact(x) = −(100/3)x³ − 100x² + (640/3)x + 20 est un polynôme de degré 3. T⁽⁴⁾ est encore nul et le schéma reste exact. **Les valeurs de p ne mesurent donc pas un ordre de convergence** : ce sont des rapports entre erreurs d'arrondi. Pour observer p = 2, il faut une solution qui ne soit pas un polynôme de degré ≤ 3 : c'est l'objet de l'[expérience libre](#10--expérience-libre--source-sinusoïdale).
 
 <table>
 <tr>
-<td width="50%" valign="top">
-
-**Source du TP · q0 (1 + x/L)** (Tableau 2)
-
-| N | E_N (°C) | p |
-|---|---|---|
-| 10 | 4,3·10⁻¹⁴ | 0,00 |
-| 20 | 4,3·10⁻¹⁴ | −3,74 |
-| 40 | 5,7·10⁻¹³ | −0,38 |
-| 80 | 7,4·10⁻¹³ | −0,55 |
-| 160 | 1,1·10⁻¹² | – |
-
-<sub>L'erreur reste au niveau de l'arrondi machine. Ces valeurs de p ne sont pas un ordre.</sub>
-
-</td>
-<td width="50%" valign="top">
-
-**Complément · q0 sin(πx/L)** (Tableau 2b)
-
-| N | E_N (°C) | p |
-|---|---|---|
-| 10 | 1,7·10⁻¹ | 2,0053 |
-| 20 | 4,2·10⁻² | 2,0013 |
-| 40 | 1,0·10⁻² | 2,0003 |
-| 80 | 2,6·10⁻³ | 2,0001 |
-| 160 | 6,5·10⁻⁴ | – |
-
-<sub>L'erreur est divisée par 4 quand h est divisé par 2 : ordre 2.</sub>
-
-</td>
+<td width="50%"><img src="resultats/figures/figure3a_source_variable_N10.png" alt="Figure 3, à gauche : source variable, la solution exacte en noir et la solution numérique N = 10 en rouge, confondues"></td>
+<td width="50%"><img src="resultats/figures/figure3b_erreur_source_variable.png" alt="Figure 3, à droite : E_N en fonction de h en log-log pour la source variable ; l'erreur reste entre 10⁻¹⁴ et 10⁻¹² et augmente quand h diminue"></td>
+</tr>
+<tr>
+<td align="center"><sub>Figure 3 · Source variable, N = 10</sub></td>
+<td align="center"><sub>Figure 3 · E_N en fonction de h (log-log)</sub></td>
 </tr>
 </table>
 
-<p align="center"><img src="assets/readme/diagram-exactness.svg" width="100%" alt="Le terme de troncature (h²/12)·d⁴T/dx⁴ est nul pour q constant (Tex de degré 2, E_N ≤ 9,2·10⁻¹³ °C) et pour q linéaire (Tex de degré 3, E_N ≤ 1,1·10⁻¹² °C) ; il ne l'est pas pour la source sinusoïdale, où p = 2,00"></p>
-
-Tout tient dans le terme de troncature (h²/12)·d⁴T/dx⁴. Pour q constant ou linéaire, la solution exacte est un polynôme de degré 2 ou 3. Sa dérivée quatrième est nulle, donc le schéma est **exact aux nœuds**. Il ne reste que l'arrondi, qui grandit avec N : cond(A) vaut déjà 161 pour N = 20.
-
-Pour voir l'ordre 2, il faut une solution dont la dérivée quatrième n'est pas nulle. D'où le complément q0 sin(πx/L), ajouté hors énoncé et marqué « [complément] » sur la figure.
-
-<p align="center"><img src="assets/readme/convergence.png" width="85%" alt="Partie VII en log-log : la série bleue de la source sinusoïdale suit la droite de référence O(h²) avec la pente mesurée p = 2.00 ; la série orange de la source du TP reste vers 10⁻¹³, avec la note « schéma exact, E_N = arrondi machine »"></p>
+<sub>Les erreurs du Tableau 3 sont des arrondis : leurs derniers chiffres changent avec la version de Scilab et la machine. Voir les [écarts avec le rapport](#écarts-avec-le-rapport).</sub>
 
 ---
 
-## 04 · Plus de source, plus de chaleur. Le pic se déplace.
+## 8 · Simulation paramétrique (N = 100)
 
 <table>
 <tr>
-<td width="50%" align="center"><img src="assets/readme/influence-q.png" alt="Partie VIII.1 : cinq profils pour q = 0, 5 000, 10 000, 20 000 et 50 000 W/m³ ; q = 0 donne une droite, le profil le plus haut atteint 188 °C"><br><b>Source q</b> (Partie VIII.1)<br><sub>k = 50, N = 50. q = 0 donne une droite.</sub></td>
-<td width="50%" align="center"><img src="assets/readme/influence-k.png" alt="Partie VIII.2 : quatre profils pour k = 10, 20, 50 et 100 W/(m·K) ; plus k est petit, plus le pic est haut, jusqu'à 188 °C pour k = 10"><br><b>Conductivité k</b> (Partie VIII.2)<br><sub>q = 10 000, N = 50. Plus k est petit, plus le pic monte.</sub></td>
+<td width="50%" align="center"><img src="resultats/figures/figure4_influence_q.png" alt="Figure 4 : profils pour q = 0, 5 000, 10 000, 20 000 et 50 000 W/m³ ; q = 0 donne une droite de 20 à 100 °C, q = 50 000 un dôme qui monte jusqu'à environ 188 °C"><br><sub>Figure 4 · Influence de q (k = 50)</sub></td>
+<td width="50%" align="center"><img src="resultats/figures/figure5_influence_k.png" alt="Figure 5 : profils pour k = 10, 20, 50 et 100 W/(m·K) ; plus k est petit, plus le profil est bombé, jusqu'à 188 °C pour k = 10"><br><sub>Figure 5 · Influence de k (q = 10 000)</sub></td>
 </tr>
 </table>
 
 | q (W/m³) | 0 | 5 000 | 10 000 | 20 000 | 50 000 |
 |---|---|---|---|---|---|
-| Tmax (°C) | 100 | 100 | 101 | 118 | 188,2 |
+| Tmax (°C) | 100,00 | 100,00 | 101,00 | 118,00 | 188,20 |
 | xmax (m) | 1,00 | 1,00 | 0,90 | 0,70 | 0,58 |
 
 | k (W/(m·K)) | 10 | 20 | 50 | 100 |
 |---|---|---|---|---|
-| Tmax (°C) | 188,2 | 128,9 | 101 | 100 |
+| Tmax (°C) | 188,20 | 128,90 | 101,00 | 100,00 |
 | xmax (m) | 0,58 | 0,66 | 0,90 | 1,00 |
 
-- **Seul le rapport q/k compte.** q = 50 000 avec k = 50 et q = 10 000 avec k = 10 donnent le même profil.
-- **Le maximum sort de la barre en dessous de q = 8 000 W/m³** (k = 50). Il est alors au bord chaud, à 100 °C. C'est le cas de q = 5 000.
+- **Plus q augmente, plus le profil se bombe.** Tmax monte, et le maximum se rapproche du milieu. Sa position exacte est x* = k(TL − T0)/(qL) + L/2, qui tend vers L/2 quand q → +∞. Pour q = 5 000, x* = 1,3 > L : le maximum reste au bord droit.
+- **q = 0 donne une droite**, T(x) = T0 + (TL − T0)·x/L, avec un flux constant.
+- **Plus k augmente, plus le profil se rapproche de cette droite.** Un matériau plus conducteur évacue la même chaleur avec des gradients plus faibles.
+- **Seul le rapport q/k compte.** k = 10 avec q = 10 000 donne exactement le même profil que k = 50 avec q = 50 000.
 
-Le maximum exact est en x* = k (TL − T0)/(q L) + L/2. Sources : [`part8_influence_q.csv`](outputs/part8_influence_q.csv), [`part8_influence_k.csv`](outputs/part8_influence_k.csv).
+### 8.3 · Influence du maillage
 
----
+| N | h (m) | Tmax (°C) | xmax (m) | Erreur (°C) | Temps (s), ce dépôt | Temps (s), rapport |
+|---|---|---|---|---|---|---|
+| 10 | 0,1 | 101,0000 | 0,900 | 1,421e-14 | 9,912e-5 | 1,490e-5 |
+| 20 | 0,05 | 101,0000 | 0,900 | 2,842e-14 | 1,440e-4 | 1,936e-5 |
+| 50 | 0,02 | 101,0000 | 0,900 | 6,679e-13 | 9,740e-5 | 5,450e-5 |
+| 100 | 0,01 | 101,0000 | 0,900 | 7,105e-13 | 2,132e-4 | 2,135e-4 |
+| 500 | 0,002 | 101,0000 | 0,900 | 6,111e-12 | 9,876e-3 | 2,404e-2 |
 
-## 05 · Raffiner coûte. Ici, ça n'apporte rien.
+<sub>Temps : moyenne de 50 résolutions (tic/toc). Ils dépendent de la machine ; seule leur évolution relative compte. Le rapport donne 6,025e-12 °C d'erreur pour N = 500.</sub>
 
-<img src="assets/readme/maillage-temps.png" width="100%" alt="Partie VIII.3 en deux graphiques : en haut, Tmax reste à 101 °C pour N = 10 à 500, sur la ligne de la valeur exacte ; en bas, le temps par résolution, environ 41 µs pour N = 10 et 6.86 ms pour N = 500, en log-log">
-
-| N | h (m) | Tmax (°C) | xmax (m) | Erreur (°C) | Temps / résolution |
-|---|---|---|---|---|---|
-| 10 | 0,1 | 101,000000 | 0,90 | 1,4·10⁻¹⁴ | 41 µs |
-| 20 | 0,05 | 101,000000 | 0,90 | 2,8·10⁻¹⁴ | 28 µs |
-| 50 | 0,02 | 101,000000 | 0,90 | 6,7·10⁻¹³ | 42 µs |
-| 100 | 0,01 | 101,000000 | 0,90 | 7,1·10⁻¹³ | 131 µs |
-| 500 | 0,002 | 101,000000 | 0,90 | 6,1·10⁻¹² | 6,86 ms |
-
-- **Tmax ne bouge pas.** x = 0,90 m est un nœud pour chaque N, et le schéma est exact.
-- **Le temps monte : × 52 entre N = 100 et N = 500.** A est stockée pleine : (N − 1)² cases pour 3(N − 1) − 2 coefficients non nuls.
-- **Sous N ≈ 50, le temps ne dépend pas de N.** Le coût fixe de l'appel domine : N = 10 peut être plus lent que N = 20.
-
-<sub>Temps mesurés avec `tic()`/`toc()`, moyennés sur au moins 0,2 s par N, sur un portable Windows 11. Ils changent d'un run à l'autre : de 6,9 à 8,6 ms pour N = 500 sur 4 runs. Source : <a href="outputs/table3_etude_maillage.csv">table3_etude_maillage.csv</a>.</sub>
+- **Raffiner n'apporte rien ici.** La solution exacte est obtenue dès N = 10. Dans le cas général, l'erreur décroît en h² : doubler N la divise par 4, mais le gain devient vite négligeable devant la précision utile.
+- **Le coût monte vite.** Entre N = 100 et N = 500, le rapport mesure un temps multiplié par environ **110**, proche du facteur 5³ = 125 attendu pour une factorisation LU d'une matrice pleine, en **O(N³)**. Sur la machine de ce dépôt, ce facteur a varié de 46 à 61 sur trois runs.
+- **La matrice est tridiagonale.** Un stockage creux (sparse) ou l'algorithme de Thomas ramèneraient le coût à O(N).
 
 ---
 
-## 06 · Une fonction. Toute la simulation.
+## 9 · Mini-projet : `simulation_chaleur`
+
+`simulation_chaleur(L, T0, TL, k, q, N)` construit le maillage et le pas, assemble A et b, résout, reconstitue le vecteur complet, cherche le maximum et trace le profil. La figure en tête de page est sa sortie pour N = 100 : **Tmax = 101 °C en xmax = 0,9 m**.
+
+```scilab
+exec("chaleur.sci", -1);
+[x, T, Tmax, xmax] = simulation_chaleur(1, 20, 100, 50, 10000, 100);
+```
+
+Attention à l'ordre des arguments : **k vient avant q**.
+
+---
+
+## 10 · Expérience libre : source sinusoïdale
+
+Avec les deux sources du sujet, le schéma reproduit exactement la solution : on ne peut pas y observer l'ordre de convergence. L'expérience libre ne change qu'une étape, le terme source, et choisit une source dont la solution n'est pas polynomiale. Elle est maximale au milieu de la barre et nulle aux extrémités :
+
+q(x) = q0 sin(πx/L), q0 = 10 000 W m⁻³ · Texact(x) = (q0/k)(L/π)² sin(πx/L) + (TL − T0)·x/L + T0
+
+La matrice A ne change pas : seul b change, bi = −(q0h²/k)·sin(πxi/L). Le code est dans [`experience_libre.sce`](experience_libre.sce).
 
 <table>
 <tr>
-<td width="55%"><img src="assets/readme/simulation-chaleur.png" alt="Figure de simulation_chaleur pour N = 50 : le profil T(x) avec le maximum en orange, « Tmax = 101.00 °C en x = 0.900 m »"></td>
+<td width="50%"><img src="resultats/figures/figure7_sinus_validation.png" alt="Figure 7 : source sinusoïdale, la solution exacte et les solutions numériques N = 5 et N = 10 suivent la même courbe croissante de 20 °C à 100 °C"></td>
+<td width="50%"><img src="resultats/figures/figure8_sinus_convergence.png" alt="Figure 8 : E_N en fonction de h en log-log ; les cinq points sont alignés sur une droite de pente 2, de 6,5·10⁻⁴ °C pour h = 0,00625 à 0,17 °C pour h = 0,1"></td>
+</tr>
+<tr>
+<td align="center"><sub>Figure 7 · Exacte, N = 5 et N = 10</sub></td>
+<td align="center"><sub>Figure 8 · E_N en fonction de h (log-log)</sub></td>
+</tr>
+</table>
+
+| N | h (m) | E_N (°C) | p |
+|---|---|---|---|
+| 10 | 0,1 | 1,6749e-1 | 2,005 |
+| 20 | 0,05 | 4,1718e-2 | 2,001 |
+| 40 | 0,025 | 1,0420e-2 | 2,000 |
+| 80 | 0,0125 | 2,6044e-3 | 2,000 |
+| 160 | 0,00625 | 6,5105e-4 | – |
+
+<sub>Tableau 7 du rapport, identique ici.</sub>
+
+- **Quand h est divisé par 2, l'erreur est divisée par 4 : p = 2,00**, comme le prévoit le développement de Taylor.
+- **La taille de l'erreur colle à la théorie.** L'erreur de troncature est bornée par (h²/12)·M4, avec M4 = max |T⁽⁴⁾| = (q0/k)(π/L)² ≈ 1974. Le principe du maximum discret donne E_N ≤ (L²/8)·(h²/12)·M4, soit **E10 ≤ 0,206 °C**, pour 0,167 °C mesuré.
+
+<table>
+<tr>
+<td width="50%"><img src="resultats/figures/figure9_sinus_influence_q0.png" alt="Figure 9 : profils de la source sinusoïdale pour q0 = 0, 10 000, 20 000 et 50 000 ; q0 = 0 est une droite, q0 = 50 000 monte jusqu'à environ 165 °C"></td>
 <td>
 
-`simulation_chaleur(L, T0, TL, k, q, N)` (Partie IX) construit le maillage, résout le système, trouve Tmax et xmax, puis trace le profil.
+| q0 (W/m³) | Tmax (°C) | xmax (m) |
+|---|---|---|
+| 0 | 100,00 | 1,00 |
+| 10 000 | 100,00 | 1,00 |
+| 20 000 | 108,83 | 0,72 |
+| 50 000 | 164,55 | 0,58 |
 
-```scilab
-[x, T, Tmax, xmax] = simulation_chaleur(1, 20, 100, 50, 10000, 50)
-```
-
-Résultat : **Tmax = 101 °C en xmax = 0,90 m**, sur 51 nœuds.
-
-Attention à l'ordre des arguments : **k vient avant q**.
+<sub>Tableau 8 et Figure 9, N = 100.</sub>
 
 </td>
 </tr>
 </table>
 
-<details>
-<summary><b>Architecture : qui appelle quoi</b></summary>
-<br>
+À puissance maximale égale, la source sinusoïdale chauffe moins que la source uniforme. Sa puissance moyenne vaut (2/π)·q0 ≈ 0,64 q0, et elle s'annule aux extrémités. Pour q0 = 10 000, le profil reste monotone et ne dépasse pas TL. Pour q0 = 50 000, Tmax = 164,55 °C, contre 188,20 °C pour la source uniforme. Quand la source augmente, le maximum se rapproche du centre, là où la source est la plus forte et la chaleur la plus loin des extrémités qui l'évacuent.
 
-```mermaid
-flowchart LR
-  F["functions_chaleur.sci<br/>8 fonctions du TP<br/>+ 3 du complément"] -->|exec| M["main_dashboard.sce"]
-  M --> P3["III · A et b<br/>18 contrôles"]
-  M --> P5["IV–V · N = 20<br/>Tmax, xmax"]
-  M --> P6["VI · validation<br/>N = 10 … 100"]
-  M --> P7["VII · Tableaux 1, 2, 2b<br/>N = 10 … 160"]
-  M --> P8["VIII · q, k, maillage<br/>tic / toc"]
-  M --> P9["IX · simulation_chaleur"]
-  P3 & P5 & P6 & P7 & P8 & P9 --> TXT["outputs/tables_results.txt<br/>+ 7 fichiers CSV"]
-  P5 & P6 & P7 & P8 & P9 --> PNG["outputs/dashboard_overview.png<br/>+ individual_plots/ : 7 PNG"]
-```
+---
 
-Deux fichiers de code, et rien d'autre : ni paquet, ni accès réseau.
+## Conclusion
 
-</details>
+Les différences finies transforment le problème aux limites en un système linéaire tridiagonal A·T = b. La matrice traduit l'opérateur de dérivation, et le second membre regroupe la source et les conditions aux limites. Changer de source ne modifie que le second membre.
+
+Le schéma est exact quand la solution est un polynôme de degré ≤ 3, ce qui est le cas des deux sources du sujet : les erreurs observées y sont des arrondis. L'expérience libre retrouve l'ordre théorique p = 2. Seul le rapport q/k gouverne le profil, et le choix du maillage est un compromis entre une précision qui progresse en h² et un coût qui croît vite avec N.
 
 ---
 
@@ -236,31 +275,57 @@ Windows 11, PowerShell, git. Chaque ligne ci-dessous a tourné le 8 décembre 20
 winget install --id Scilab.Scilab -e --silent --accept-package-agreements --accept-source-agreements
 git clone https://github.com/ymhamdi/Projet-Styx-Analyse-Num-.git
 cd Projet-Styx-Analyse-Num-
-& "C:\Program Files\scilab-2027.0.0\bin\WScilex-cli.exe" -nb -f main_dashboard.sce -quit
+& "C:\Program Files\scilab-2027.0.0\bin\WScilex-cli.exe" -nb -f projet_chaleur.sce -quit
+& "C:\Program Files\scilab-2027.0.0\bin\WScilex-cli.exe" -nb -f experience_libre.sce -quit
 ```
 
-Durée : **8 s**. Le script imprime les Parties III à IX dans la console et réécrit les 16 fichiers de `outputs/`. D'un run à l'autre, seuls les 4 fichiers qui contiennent des temps changent.
+`projet_chaleur.sce` affiche les sections 3 à 9 dans la console (6 à 9 s, démarrage de Scilab compris), et `experience_libre.sce` la section 10 (5 à 7 s).
 
-- **Depuis l'invite Scilab**, dans le dossier du dépôt : `exec("main_dashboard.sce", -1)`. Testé avec `WScilex-cli.exe`, pas dans la console graphique.
-- **`-quit`** ferme Scilab à la fin. Sans lui, Scilab attend à son invite.
-- **Sous Windows, `scilab-cli` s'appelle `WScilex-cli.exe`.** Dans Scilab 2027, il trace et exporte aussi les figures.
+- **Comme dans le rapport**, on peut aussi ouvrir le script dans SciNotes et l'exécuter, ou taper `exec("projet_chaleur.sce", -1)` dans la console Scilab. Dans les deux cas, il faut être dans le dossier de `chaleur.sci`. Testé avec `WScilex-cli.exe`, pas dans SciNotes.
+- **`-quit`** ferme Scilab à la fin, figures comprises. Sans lui, Scilab reste à son invite et les figures restent ouvertes.
+- **Pour réécrire [`resultats/`](resultats/)** (les deux sorties console et les figures 1 à 9 en PNG) :
+  ```powershell
+  & "C:\Program Files\scilab-2027.0.0\bin\WScilex-cli.exe" -nb -f outils/exporter_resultats.sce -quit
+  ```
+  De 8 à 11 s. D'un run à l'autre, seuls les temps de `console_projet_chaleur.txt` changent.
 
 ### Essayez en 5 minutes
 
-1. **Lancez la commande ci-dessus.** La console déroule les Parties III à IX, puis « FICHIERS GENERES ».
-2. **Ouvrez [`outputs/tables_results.txt`](outputs/tables_results.txt).** Regardez les 18 « OK » de la Partie III, puis la « REMARQUE » sous le Tableau 2 : elle explique pourquoi p n'y est pas un ordre.
-3. **Ouvrez `outputs/dashboard_overview.png`.** Panneau 3 : la série orange est une dizaine de décades sous la bleue. C'est l'arrondi contre la troncature. Panneau 6 : Tmax plat, temps qui monte.
-4. **Dans l'invite Scilab, doublez la source :**
+1. **Lancez `projet_chaleur.sce`.** Dans la sortie, la Partie IV donne les températures pour N = 5 (20, 52, 76, 92, 100, 100), et la Partie VII.1 explique pourquoi p n'y est pas un ordre.
+2. **Dans la console Scilab, doublez la source :**
    ```scilab
-   exec("functions_chaleur.sci", -1);
-   [x, T, Tmax, xmax] = simulation_chaleur(1, 20, 100, 50, 20000, 20);
+   exec("chaleur.sci", -1);
+   [x, T, Tmax, xmax] = simulation_chaleur(1, 20, 100, 50, 20000, 20); Tmax, xmax
    ```
-   La console affiche « Tmax = 118.0000 C en x = 0.7000 m », et une figure s'ouvre. Le pic a reculé.
-5. **Divisez k par 5 au lieu de doubler q :**
+   Scilab affiche Tmax = 118 et xmax = 0,7, et la légende de la figure dit « Tmax = 118.00 °C en x = 0.700 m ». Le pic a reculé.
+3. **Divisez k par 5 au lieu de doubler q :**
    ```scilab
-   [x, T, Tmax, xmax] = simulation_chaleur(1, 20, 100, 10, 10000, 50);
+   [x, T, Tmax, xmax] = simulation_chaleur(1, 20, 100, 10, 10000, 50); Tmax, xmax
    ```
-   « Tmax = 188.2000 C en x = 0.5800 m » : le même profil que q = 50 000 avec k = 50.
+   Tmax = 188,2 et xmax = 0,58 : le même profil que q = 50 000 avec k = 50.
+4. **Lancez `experience_libre.sce`** et regardez p passer à 2,00.
+
+---
+
+## Le rapport et ce dépôt
+
+| Dans le rapport | Dans ce dépôt |
+|---|---|
+| Annexe A.1, `chaleur.sci` | [`chaleur.sci`](chaleur.sci) |
+| Annexe A.2, `projet_chaleur.sce` | [`projet_chaleur.sce`](projet_chaleur.sce) |
+| Annexe A.3, `experience_libre.sce` | [`experience_libre.sce`](experience_libre.sce) |
+| N = 5, Tableaux 2 à 6 | [`resultats/console_projet_chaleur.txt`](resultats/console_projet_chaleur.txt) |
+| Tableaux 7 et 8 | [`resultats/console_experience_libre.txt`](resultats/console_experience_libre.txt) |
+| Figures 1 à 9 | [`resultats/figures/`](resultats/figures/), un PNG par figure, numérotés comme dans le rapport |
+
+Les trois fichiers de code sont recopiés de l'annexe A. Seuls les espaces d'alignement et les apostrophes, typographiques dans le PDF et droites dans le code Scilab, peuvent différer. [`outils/exporter_resultats.sce`](outils/exporter_resultats.sce) n'est pas dans le rapport : il lance les deux scripts sans les modifier et enregistre leurs sorties.
+
+## Écarts avec le rapport
+
+Lancé ici avec Scilab 2027.0.0 sous Windows 11, le code de l'annexe redonne à l'identique les résultats pour N = 5, les Tableaux 2, 4, 5, 7 et 8, et 101 °C en x = 0,9 m. La borne E10 ≤ 0,206 se recalcule aussi (0,2056). Deux types de valeurs diffèrent :
+
+- **Les erreurs d'arrondi**, de 10⁻¹⁴ à 10⁻¹² °C. Dans le Tableau 3, N = 10 donne 2,8422e-14 ici contre 4,2633e-14 dans le rapport, N = 80 7,3896e-13 contre 7,6739e-13, et N = 160 1,0800e-12 contre 1,1227e-12. Les p changent en conséquence. Dans le Tableau 6, N = 500 donne 6,111e-12 contre 6,025e-12. Ces chiffres dépendent de la version de Scilab et de la bibliothèque d'algèbre linéaire, et le rapport ne dit pas avec quelle version il a été calculé. La conclusion ne change pas : ce sont des arrondis, et p n'y est pas un ordre.
+- **Les temps du Tableau 6.** Ils dépendent de la machine : entre N = 100 et N = 500, un facteur 110 dans le rapport, de 46 à 61 ici.
 
 ---
 
@@ -268,54 +333,33 @@ Durée : **8 s**. Le script imprime les Parties III à IX dans la console et ré
 
 | Ce que vous voyez | Ce que c'est vraiment |
 |---|---|
-| Températures, erreurs, ordres | Calculés par le script dans Scilab 2027.0.0. Ce sont des résultats numériques, pas des mesures sur un objet. |
-| « une barre de 1 m » | Une illustration. Le TP définit un domaine 1D de longueur L = 1 m. |
-| Temps de calcul | **Mesurés** avec `tic()`/`toc()` sur un portable Windows 11. Ils dépendent de la machine et du run. |
-| p dans le Tableau 2 | Pas un ordre de convergence : E_N y est l'arrondi machine. |
-| Source sinusoïdale, Tableau 2b | Un complément ajouté hors énoncé, marqué « [complément] » sur la figure. |
-| « OK » de la Partie III | 18 contrôles imprimés, non bloquants. Il n'y a pas de suite de tests. |
-| Images de cette page | Des copies figées de `outputs/` (commit `3da2bd1`), plus deux diagrammes dessinés pour cette page avec les valeurs du code. |
-| Matériel, données réelles | Aucun. Rien n'est mesuré sur un banc, rien n'est simulé au sens d'un jumeau : tout est calcul. |
-
----
+| Températures, erreurs, ordres | Calculés par le code du rapport dans Scilab 2027.0.0. Ce sont des résultats numériques, pas des mesures sur une barre réelle. |
+| Temps de calcul | Mesurés avec `tic()`/`toc()`, en moyenne sur 50 résolutions. Ils dépendent de la machine et du run. |
+| p du Tableau 3 | Pas un ordre de convergence : un rapport entre erreurs d'arrondi. |
+| Figures | Sorties des scripts du rapport, exportées en PNG par `outils/exporter_resultats.sce`, plus deux diagrammes dessinés pour cette page avec les valeurs du code. |
+| Colonnes « rapport » | Recopiées du rapport PDF. Le PDF lui-même n'est pas dans ce dépôt. |
 
 ## Limites assumées
 
-- **Aucun test automatique.** Les 18 contrôles de la Partie III sont imprimés ; un « ECHEC » ne stoppe rien.
-- **Matrice pleine.** A garde (N − 1)² cases pour 3(N − 1) − 2 coefficients non nuls. Ça suffit jusqu'à N = 500. Un stockage creux ou l'algorithme de Thomas iraient plus loin ; ils ne sont pas faits.
-- **Un seul cas physique.** Régime stationnaire, 1D, k constant, températures imposées aux deux bords. Pas de régime transitoire, pas de flux imposé.
-- **L'ordre 2 se voit sur une source ajoutée.** Sur les deux sources du TP, le schéma est exact : l'ordre n'y est pas mesurable.
-- **Une seule plateforme testée.** Scilab 2027.0.0 sous Windows 11. L'en-tête des scripts annonce aussi Scilab 6.x à 2025+ et une commande Linux : jamais lancés.
-- **Aucune comparaison avec une expérience.** La seule référence est la solution exacte.
+- **Matrice pleine.** A garde (N − 1)² cases pour 3(N − 1) − 2 coefficients non nuls, d'où le coût en O(N³). Un stockage creux ou l'algorithme de Thomas iraient plus loin ; ils ne sont pas faits.
+- **Un seul cas physique.** Régime permanent, 1D, k constant, températures imposées aux deux bords.
+- **L'ordre 2 ne se voit que sur l'expérience libre.** Sur les deux sources du sujet, le schéma est exact.
+- **L'expérience libre est une proposition.** L'en-tête de `experience_libre.sce` la présente comme une « PROPOSITION, à valider avec le Volet 4 ».
+- **Aucun test automatique**, et une seule plateforme testée : Scilab 2027.0.0 sous Windows 11.
 
 ---
 
 ## Crédits et usage de l'IA
 
 - **Scilab 2027.0.0**, sous licence GNU GPL v2.0, installé avec winget. C'est la seule dépendance.
-- **Énoncé du TP :** l'équation, les paramètres de référence, les signatures des fonctions et les solutions exactes des Parties VI et VII.
-- **Couleurs des figures :** la palette catégorielle par défaut des recommandations graphiques de Claude.
-- **Usage de l'IA :** les deux scripts, les deux diagrammes et cette page ont été écrits avec **Claude Code** (Anthropic), le 8 décembre 2026, puis exécutés et vérifiés dans Scilab 2027.0.0. Chaque nombre de cette page a été vérifié contre un fichier ou un run, listé dans [`docs/readme-facts.md`](docs/readme-facts.md). Chaque image est une sortie du script ou un diagramme dessiné pour cette page.
-- Ce dépôt est un travail d'étudiant. Ce n'est pas une publication de l'INSAT, et il n'engage pas l'équipe enseignante.
-
----
+- **Sujet du TP :** l'équation, les données de référence et les questions Q1 à Q30 auxquelles répond le rapport.
+- **Code :** l'annexe A du rapport.
+- **Usage de l'IA :** la mise en dépôt (recopie du code de l'annexe, `outils/exporter_resultats.sce`, les deux diagrammes et cette page) a été faite avec **Claude Code** (Anthropic) le 8 décembre 2026, puis exécutée et vérifiée dans Scilab 2027.0.0. Chaque nombre de cette page a été vérifié contre un fichier, un run ou le rapport, listé dans [`docs/readme-facts.md`](docs/readme-facts.md).
+- Ce dépôt est un travail d'étudiants. Ce n'est pas une publication de l'INSAT, et il n'engage pas l'équipe enseignante.
 
 ## Équipe
 
-**Youssef El Mhamdi**, seul auteur.
-
----
-
-## Documentation
-
-| Fichier | Contenu |
-|---|---|
-| [`outputs/tables_results.txt`](outputs/tables_results.txt) | Toute la sortie console : Parties III à IX |
-| [`table1_erreur_q_constant.csv`](outputs/table1_erreur_q_constant.csv) · [`table2_convergence_q_variable.csv`](outputs/table2_convergence_q_variable.csv) · [`table2b_convergence_q_sinus.csv`](outputs/table2b_convergence_q_sinus.csv) | Tableaux 1, 2 et 2b (Partie VII) |
-| [`table3_etude_maillage.csv`](outputs/table3_etude_maillage.csv) | Tableau 3 (Partie VIII.3) |
-| [`part5_profil_N20.csv`](outputs/part5_profil_N20.csv) | Le profil N = 20, nœud par nœud, avec la solution exacte |
-| [`part8_influence_q.csv`](outputs/part8_influence_q.csv) · [`part8_influence_k.csv`](outputs/part8_influence_k.csv) | Parties VIII.1 et VIII.2 |
-| [`docs/readme-facts.md`](docs/readme-facts.md) | La source de chaque nombre de cette page |
+Réalisé par **Senda Derouiche**, **Youssef El Mhamdi**, **Abdelwahed Eloued**, **Mayssam Hergli** et **Malek Soltany**, Groupe IIA 3/2, année universitaire 2026-2027.
 
 ---
 
@@ -323,12 +367,15 @@ Durée : **8 s**. Le script imprime les Parties III à IX dans la console et ré
 
 ```
 .
-├── functions_chaleur.sci   # les 8 fonctions du TP + 3 du complément (source sinusoïdale)
-├── main_dashboard.sce      # le script maître : Parties III à IX, tableaux, figures
-├── outputs/                # tables_results.txt, 7 CSV, dashboard_overview.png
-│   └── individual_plots/   # les 7 figures pour le rapport (PNG)
+├── chaleur.sci             # les fonctions (annexe A.1)
+├── projet_chaleur.sce      # le script principal, sections 3 à 9 (annexe A.2)
+├── experience_libre.sce    # l'expérience libre, section 10 (annexe A.3)
+├── outils/
+│   └── exporter_resultats.sce   # hors rapport : lance les deux scripts, écrit resultats/
+├── resultats/              # les deux sorties console
+│   └── figures/            # les figures 1 à 9 du rapport (PNG)
 ├── docs/                   # readme-facts.md : la source de chaque nombre
-└── assets/readme/          # les images de cette page : copies figées de outputs/ + 2 diagrammes
+└── assets/readme/          # les deux diagrammes de cette page
 ```
 
 Licence : aucune pour l'instant (pas de fichier `LICENSE`).

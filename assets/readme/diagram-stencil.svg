@@ -63,7 +63,7 @@
   <line x1="40" y1="292" x2="960" y2="292" stroke="#e7e7e7"/>
 
   <!-- example N = 5 -->
-  <text x="40" y="322" font-size="16" font-weight="700" fill="#191919">Exemple N = 5 (h = 0,2 m) : le système 4 × 4 imprimé par le script</text>
+  <text x="40" y="322" font-size="16" font-weight="700" fill="#191919">Exemple N = 5 (h = 0,2 m) : le système 4 × 4 affiché par projet_chaleur.sce</text>
 
   <path d="M100 340 H90 V458 H100" fill="none" stroke="#191919" stroke-width="1.5"/>
   <path d="M290 340 H300 V458 H290" fill="none" stroke="#191919" stroke-width="1.5"/>

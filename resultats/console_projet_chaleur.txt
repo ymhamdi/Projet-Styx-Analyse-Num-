@@ -1,0 +1,87 @@
+
+===== PARTIE III : matrices A =====
+
+N = 5 -> A est de taille 4 x 4
+  -2.   1.   0.   0.
+   1.  -2.   1.   0.
+   0.   1.  -2.   1.
+   0.   0.   1.  -2.
+
+N = 10 -> A est de taille 9 x 9
+  -2.   1.   0.   0.   0.   0.   0.   0.   0.
+   1.  -2.   1.   0.   0.   0.   0.   0.   0.
+   0.   1.  -2.   1.   0.   0.   0.   0.   0.
+   0.   0.   1.  -2.   1.   0.   0.   0.   0.
+   0.   0.   0.   1.  -2.   1.   0.   0.   0.
+   0.   0.   0.   0.   1.  -2.   1.   0.   0.
+   0.   0.   0.   0.   0.   1.  -2.   1.   0.
+   0.   0.   0.   0.   0.   0.   1.  -2.   1.
+   0.   0.   0.   0.   0.   0.   0.   1.  -2.
+
+N = 20 -> A est de taille 19 x 19
+
+Vérification de b pour N = 5 (attendu : -28, -8, -8, -108) :
+  -28.
+  -8.0000000
+  -8.0000000
+  -108.
+
+===== PARTIE IV : résolution pour N = 5 =====
+   0.    20. 
+   0.2   52. 
+   0.4   76. 
+   0.6   92. 
+   0.8   100.
+   1.    100.
+
+===== PARTIE V =====
+Tmax = 101.00 °C atteinte en x = 0.90 m
+
+===== PARTIE VII : erreur, source uniforme =====
+ N            h            E_N
+  10  0.10000   1.4211e-14
+  20  0.05000   2.8422e-14
+  40  0.02500   5.4001e-13
+  80  0.01250   6.1107e-13
+ 160  0.00625   9.2371e-13
+-> erreur de l'ordre de l'erreur machine : la solution exacte est
+ un polynôme de degré 2, que le schéma reproduit exactement.
+
+===== PARTIE VII.1 : erreur, source variable =====
+ N           h            E_N           p
+  10  0.10000   2.8422e-14 -0.585
+  20  0.05000   4.2633e-14 -3.737
+  40  0.02500   5.6843e-13 -0.379
+  80  0.01250   7.3896e-13 -0.547
+ 160  0.00625   1.0800e-12          -
+-> ici aussi l'erreur est au niveau de l'erreur machine : la solution
+ exacte est un polynôme de degré 3, et l'erreur du schéma dépend de
+ la dérivée 4e de T, qui est nulle. Les valeurs de p ne sont donc
+ pas significatives (rapport de bruits d'arrondi).
+
+===== PARTIE VIII.1 : influence de q (k = 50) =====
+        q  Tmax            xmax
+      0   100.00   1.00
+   5000   100.00   1.00
+  10000   101.00   0.90
+  20000   118.00   0.70
+  50000   188.20   0.58
+
+===== PARTIE VIII.2 : influence de k (q = 10000) =====
+       k   Tmax     xmax
+    10   188.20   0.58
+    20   128.90   0.66
+    50   101.00   0.90
+   100   100.00   1.00
+
+===== PARTIE VIII.3 : influence du maillage =====
+ N             h            Tmax    xmax          Erreur  Temps (s)
+   10  0.1000  101.0000   0.900   1.421e-14  9.912e-05
+   20  0.0500  101.0000   0.900   2.842e-14  1.440e-04
+   50  0.0200  101.0000   0.900   6.679e-13  9.740e-05
+  100  0.0100  101.0000   0.900   7.105e-13  2.132e-04
+  500  0.0020  101.0000   0.900   6.111e-12  9.876e-03
+Valeurs exactes : Tmax = 101.0000 °C en x = 0.900 m
+
+===== PARTIE IX : simulation_chaleur =====
+Tmax = 101.0000 °C en xmax = 0.90 m

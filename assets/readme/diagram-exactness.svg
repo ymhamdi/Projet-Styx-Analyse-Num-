@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420" width="1000" height="420" font-family="Segoe UI, Helvetica, Arial, sans-serif">
-  <title>Pourquoi l'erreur est nulle pour les sources du TP, et en h² pour le sinus</title>
+  <title>Pourquoi l'erreur est nulle pour les sources du sujet, et en h² pour l'expérience libre</title>
   <rect x="0.5" y="0.5" width="999" height="419" rx="12" fill="#ffffff" stroke="#e7e7e7"/>
 
   <text x="40" y="44" font-size="22" font-weight="700" fill="#191919">Exact pour une parabole et une cubique. Ordre 2 pour le reste.</text>
@@ -11,7 +11,7 @@
 
   <!-- card 1 -->
   <rect x="40" y="180" width="290" height="210" rx="10" fill="#ffffff" stroke="#c2c2c2"/>
-  <text x="60" y="210" font-size="13" fill="#666666">Partie VII · Tableau 1</text>
+  <text x="60" y="210" font-size="13" fill="#666666">Section 7 · Tableau 2</text>
   <text x="60" y="236" font-size="18" font-weight="700" fill="#191919">q constant</text>
   <text x="60" y="262" font-size="15" fill="#191919">Tex : polynôme de degré 2</text>
   <text x="60" y="286" font-size="15" fill="#191919">d⁴T/dx⁴ = 0 → schéma exact</text>
@@ -20,7 +20,7 @@
 
   <!-- card 2 -->
   <rect x="355" y="180" width="290" height="210" rx="10" fill="#ffffff" stroke="#c2c2c2"/>
-  <text x="375" y="210" font-size="13" fill="#666666">Partie VII · Tableau 2</text>
+  <text x="375" y="210" font-size="13" fill="#666666">Section 7.1 · Tableau 3</text>
   <text x="375" y="236" font-size="18" font-weight="700" fill="#191919">q(x) = q0 (1 + x/L)</text>
   <text x="375" y="262" font-size="15" fill="#191919">Tex : polynôme de degré 3</text>
   <text x="375" y="286" font-size="15" fill="#191919">d⁴T/dx⁴ = 0 → schéma exact</text>
@@ -29,7 +29,7 @@
 
   <!-- card 3 -->
   <rect x="670" y="180" width="290" height="210" rx="10" fill="#257de0" fill-opacity="0.06" stroke="#257de0" stroke-width="1.5"/>
-  <text x="690" y="210" font-size="13" fill="#666666">Complément, hors énoncé · Tableau 2b</text>
+  <text x="690" y="210" font-size="13" fill="#666666">Section 10, expérience libre · Tableau 7</text>
   <text x="690" y="236" font-size="18" font-weight="700" fill="#191919">q(x) = q0 sin(πx/L)</text>
   <text x="690" y="262" font-size="15" fill="#191919">Tex : pas un polynôme</text>
   <text x="690" y="286" font-size="15" fill="#191919">d⁴T/dx⁴ ≠ 0 → erreur en h²</text>

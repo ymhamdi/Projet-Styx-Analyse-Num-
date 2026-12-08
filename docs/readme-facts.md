@@ -61,8 +61,9 @@ All values below were printed by the report's code, run with `outils/exporter_re
 | R13 | Table 7 (sine) | E_N = 1.6749e-01, 4.1718e-02, 1.0420e-02, 2.6044e-03, 6.5105e-04; p = 2.005, 2.001, 2.000, 2.000 | `resultats/console_experience_libre.txt`, lines 4–8 | resultats |
 | R14 | Table 8 (sine, N = 100) | q0 = 0, 10000, 20000, 50000 → Tmax 100.00, 100.00, 108.83, 164.55 at xmax 1.00, 1.00, 0.72, 0.58 | same file, lines 12–15 | resultats |
 | R15 | Figures | 10 PNG in `resultats/figures/`, report figures 1–9 (figure 3 has two panels: 3a, 3b) | `ls resultats/figures` | resultats |
-| R16 | Run times | `projet_chaleur.sce` 6.3 s, `experience_libre.sce` 4.8 s, `outils/exporter_resultats.sce` 7.8 s, Scilab start-up included | `WScilex-cli.exe -nb -f <script> -quit`, timed from bash | measured |
+| R16 | Run times | `projet_chaleur.sce` 6.3 and 9.2 s, `experience_libre.sce` 4.8 and 6.9 s, `outils/exporter_resultats.sce` 7.8 and 10.6 s, Scilab start-up included | `WScilex-cli.exe -nb -f <script> -quit`, timed from bash (working copy) and from PowerShell (fresh clone of the branch) | measured |
 | R17 | Tour | `simulation_chaleur(1, 20, 100, 50, 20000, 20)` → Tmax 118, xmax 0.7; `simulation_chaleur(1, 20, 100, 10, 10000, 50)` → Tmax 188.2, xmax 0.58 | `WScilex-cli.exe -nb -e "exec('chaleur.sci', -1); ..." -quit` | run 8 Dec |
+| R18 | Re-run | after `outils/exporter_resultats.sce` on a fresh clone, `git status` shows only `resultats/console_projet_chaleur.txt` modified (the figures and the other log are byte-identical) | fresh clone, 8 Dec | run 8 Dec |
 
 ## Theory (checked numerically)
 

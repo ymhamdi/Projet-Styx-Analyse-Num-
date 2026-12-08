@@ -279,7 +279,7 @@ cd Projet-Styx-Analyse-Num-
 & "C:\Program Files\scilab-2027.0.0\bin\WScilex-cli.exe" -nb -f experience_libre.sce -quit
 ```
 
-`projet_chaleur.sce` affiche les sections 3 à 9 dans la console (environ 6 s, démarrage de Scilab compris), et `experience_libre.sce` la section 10 (environ 5 s).
+`projet_chaleur.sce` affiche les sections 3 à 9 dans la console (6 à 9 s, démarrage de Scilab compris), et `experience_libre.sce` la section 10 (5 à 7 s).
 
 - **Comme dans le rapport**, on peut aussi ouvrir le script dans SciNotes et l'exécuter, ou taper `exec("projet_chaleur.sce", -1)` dans la console Scilab. Dans les deux cas, il faut être dans le dossier de `chaleur.sci`. Testé avec `WScilex-cli.exe`, pas dans SciNotes.
 - **`-quit`** ferme Scilab à la fin, figures comprises. Sans lui, Scilab reste à son invite et les figures restent ouvertes.
@@ -287,7 +287,7 @@ cd Projet-Styx-Analyse-Num-
   ```powershell
   & "C:\Program Files\scilab-2027.0.0\bin\WScilex-cli.exe" -nb -f outils/exporter_resultats.sce -quit
   ```
-  Environ 8 s. D'un run à l'autre, seuls les temps de `console_projet_chaleur.txt` changent.
+  De 8 à 11 s. D'un run à l'autre, seuls les temps de `console_projet_chaleur.txt` changent.
 
 ### Essayez en 5 minutes
 

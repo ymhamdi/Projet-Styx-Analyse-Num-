@@ -7,7 +7,7 @@
 
   <!-- formula -->
   <text x="500" y="122" font-size="20" fill="#191919" text-anchor="middle">( T<tspan dy="5" font-size="13">i−1</tspan><tspan dy="-5"> − 2 T</tspan><tspan dy="5" font-size="13">i</tspan><tspan dy="-5"> + T</tspan><tspan dy="5" font-size="13">i+1</tspan><tspan dy="-5"> ) / h²   =   d²T/dx²   +   </tspan><tspan fill="#f47230" font-weight="700">(h²/12) · d⁴T/dx⁴</tspan><tspan>   +   O(h⁴)</tspan></text>
-  <text x="702" y="150" font-size="14" fill="#f47230" text-anchor="middle">erreur de troncature</text>
+  <text x="624" y="150" font-size="14" fill="#f47230" text-anchor="middle">erreur de troncature</text>
 
   <!-- card 1 -->
   <rect x="40" y="180" width="290" height="210" rx="10" fill="#ffffff" stroke="#c2c2c2"/>

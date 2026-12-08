@@ -35,6 +35,9 @@ prints 18 checks on the matrix; they are reported as such, never as "tests".
 | P16 | Links | no demo video, no Volet 1 document to link | owner's answer at Checkpoint 1 (8 Dec) | owner |
 | P17 | "une barre de 1 m" | an illustration chosen by the owner: the TP defines a 1D domain of length L = 1 m, not a physical object | owner's answer at Checkpoint 1; P2, P3 | owner |
 | P18 | README images | `assets/readme/*.png` are byte copies of `outputs/` @ `3da2bd1` (frozen, so captions keep matching after a re-run) | `cp` from `outputs/`; same sizes as X4 | main |
+| P19 | From the TP statement | the equation, the reference parameters, the function signatures and the exact solutions of Parties VI and VII were given in the owner's brief, which quotes the TP | owner's brief (session, 8 Dec); not in the repo | owner |
+| P20 | Licence | no `LICENSE` file in the repo | `ls LICENSE*` → none | main |
+| P21 | Storage of A | dense: `eye(n, n)` + `diag(…)`, (N−1)² entries for 3(N−1)−2 non-zeros | `functions_chaleur.sci` lines 26–30; R1 (nnz) | main |
 
 ## Results (q constant unless stated)
 
@@ -59,6 +62,9 @@ prints 18 checks on the matrix; they are reported as such, never as "tests".
 | R17 | Time spread, N = 500 | 6.86 to 8.55 ms over the 4 runs recorded on 8 Dec (8.553e-3, 8.053e-3, 6.861e-3 committed, 8.426e-3 fresh clone) | session logs; fresh clone `outputs/table3_etude_maillage.csv` | measured |
 | R18 | Time growth | ×52 time for ×5 N between N = 100 and 500 (exponent ≈ 2.5). The printed note "A\b en O(N^3)" is the theoretical cost of a dense solve | R16; `outputs/tables_results.txt` line 180 | measured / theory |
 | R19 | Small-N timing | N = 10 can time slower than N = 20 (41 µs vs 28 µs); below N ≈ 50 the fixed cost of the call dominates. A 3-pass test gave 26 µs for N=10 on pass 1, then 53 µs after the N = 500 solves | committed R16; 3-pass timing test (session, 8 Dec) | measured |
+| R21 | Where the maximum is | Tex depends on q and k only through q/k; its maximum is at x* = k (TL−T0)/(q L) + L/2. With the reference values it is inside the bar only if q > 8 000 W/m³ (x* < 1 m); for q ≤ 8 000 the maximum is the end at 100 °C. Check: q = 5 000 → 100 °C at 1.00 m (R12) | `functions_chaleur.sci` line 92; `main_dashboard.sce` line 426; R12 | theory |
+| R22 | Same q/k, same profile | q = 50 000 with k = 50 and q = 10 000 with k = 10 both give 188.2 °C at 0.58 m | R12 and R13, same row values | outputs |
+| R23 | Ratios used in the hook | q doubled (10 000 → 20 000); k = 10 is 5× below k = 50; mesh 10 → 500 subdivisions; time 41 µs → 6.86 ms | P3, R12, R13, R14, R16 | outputs / measured |
 | R20 | Partie IX | `simulation_chaleur(1, 20, 100, 50, 10000, 50)` → Tmax = 101.000000 °C, xmax = 0.9000 m, 51 nodes | `outputs/tables_results.txt` lines 184–185 | outputs |
 
 ## Run and outputs
@@ -70,6 +76,9 @@ prints 18 checks on the matrix; they are reported as such, never as "tests".
 | X3 | Reproducible | the fresh run rewrote only 4 timing-dependent files (`table3_etude_maillage.csv`, `tables_results.txt`, `dashboard_overview.png`, `part8_mesh_perf.png`); the 12 other files came out byte-identical | `git status --short` in the fresh clone | run 8 Dec |
 | X4 | Outputs | 16 files: 1 `.txt`, 7 `.csv`, 8 `.png` (1 dashboard 1540×822, 6 panels 1084×592, `part9_simulation.png` 884×472) | `ls -R outputs`; PNG headers | outputs |
 | X5 | Windows CLI mode | in Scilab 2027.0.0, `WScilex-cli.exe` runs in mode "NW" and can draw and export figures; `-nw` is no longer accepted by `Scilex.exe` | `getscilabmode()` → `NW`; `Scilex.exe -nw` → "Argument "-nw" is no longer supported." | run 8 Dec |
+| X7 | From the Scilab prompt | `exec('main_dashboard.sce', -1)` in the repo folder, through `WScilex-cli.exe -nb -e`: reaches "FICHIERS GENERES", writes the repo's own `outputs/`. **Not tried in the graphical console** | fresh clone, 8 Dec | run 8 Dec |
+| T1 | Tour step, q doubled | `exec("functions_chaleur.sci", -1); [x, T, Tmax, xmax] = simulation_chaleur(1, 20, 100, 50, 20000, 20);` prints "Tmax = 118.0000 C en x = 0.7000 m" | fresh clone, run through `WScilex-cli.exe -nb -f`, 8 Dec | run 8 Dec |
+| T2 | Tour step, k = 10 | `[x, T, Tmax, xmax] = simulation_chaleur(1, 20, 100, 10, 10000, 50);` prints "Tmax = 188.2000 C en x = 0.5800 m" | same run as T1 | run 8 Dec |
 | X6 | Not run | the Linux command and the "-nwni" (no-graphics) path in the script header; Scilab versions other than 2027.0.0 | — | not verified |
 
 ## Contradictions and stale claims found (listed, not fixed)

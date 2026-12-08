@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420" width="1000" height="420" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Pourquoi l'erreur est nulle pour les sources du TP, et en h² pour le sinus</title>
+  <rect x="0.5" y="0.5" width="999" height="419" rx="12" fill="#ffffff" stroke="#e7e7e7"/>
+
+  <text x="40" y="44" font-size="22" font-weight="700" fill="#191919">Exact pour une parabole et une cubique. Ordre 2 pour le reste.</text>
+  <text x="40" y="70" font-size="15" fill="#666666">Développement de Taylor du schéma centré : tout tient dans le terme de troncature.</text>
+
+  <!-- formula -->
+  <text x="500" y="122" font-size="20" fill="#191919" text-anchor="middle">( T<tspan dy="5" font-size="13">i−1</tspan><tspan dy="-5"> − 2 T</tspan><tspan dy="5" font-size="13">i</tspan><tspan dy="-5"> + T</tspan><tspan dy="5" font-size="13">i+1</tspan><tspan dy="-5"> ) / h²   =   d²T/dx²   +   </tspan><tspan fill="#f47230" font-weight="700">(h²/12) · d⁴T/dx⁴</tspan><tspan>   +   O(h⁴)</tspan></text>
+  <text x="702" y="150" font-size="14" fill="#f47230" text-anchor="middle">erreur de troncature</text>
+
+  <!-- card 1 -->
+  <rect x="40" y="180" width="290" height="210" rx="10" fill="#ffffff" stroke="#c2c2c2"/>
+  <text x="60" y="210" font-size="13" fill="#666666">Partie VII · Tableau 1</text>
+  <text x="60" y="236" font-size="18" font-weight="700" fill="#191919">q constant</text>
+  <text x="60" y="262" font-size="15" fill="#191919">Tex : polynôme de degré 2</text>
+  <text x="60" y="286" font-size="15" fill="#191919">d⁴T/dx⁴ = 0 → schéma exact</text>
+  <text x="60" y="330" font-size="22" font-weight="700" fill="#191919">E<tspan dy="5" font-size="14">N</tspan><tspan dy="-5"> ≤ 9,2·10⁻¹³ °C</tspan></text>
+  <text x="60" y="362" font-size="14" fill="#666666">arrondi machine, N = 10 … 160</text>
+
+  <!-- card 2 -->
+  <rect x="355" y="180" width="290" height="210" rx="10" fill="#ffffff" stroke="#c2c2c2"/>
+  <text x="375" y="210" font-size="13" fill="#666666">Partie VII · Tableau 2</text>
+  <text x="375" y="236" font-size="18" font-weight="700" fill="#191919">q(x) = q0 (1 + x/L)</text>
+  <text x="375" y="262" font-size="15" fill="#191919">Tex : polynôme de degré 3</text>
+  <text x="375" y="286" font-size="15" fill="#191919">d⁴T/dx⁴ = 0 → schéma exact</text>
+  <text x="375" y="330" font-size="22" font-weight="700" fill="#191919">E<tspan dy="5" font-size="14">N</tspan><tspan dy="-5"> ≤ 1,1·10⁻¹² °C</tspan></text>
+  <text x="375" y="362" font-size="14" fill="#666666">p non mesurable (bruit d'arrondi)</text>
+
+  <!-- card 3 -->
+  <rect x="670" y="180" width="290" height="210" rx="10" fill="#257de0" fill-opacity="0.06" stroke="#257de0" stroke-width="1.5"/>
+  <text x="690" y="210" font-size="13" fill="#666666">Complément, hors énoncé · Tableau 2b</text>
+  <text x="690" y="236" font-size="18" font-weight="700" fill="#191919">q(x) = q0 sin(πx/L)</text>
+  <text x="690" y="262" font-size="15" fill="#191919">Tex : pas un polynôme</text>
+  <text x="690" y="286" font-size="15" fill="#191919">d⁴T/dx⁴ ≠ 0 → erreur en h²</text>
+  <text x="690" y="330" font-size="22" font-weight="700" fill="#257de0">p = 2,00</text>
+  <text x="690" y="362" font-size="14" fill="#666666">E<tspan dy="4" font-size="10">N</tspan><tspan dy="-4"> de 0,17 à 6,5·10⁻⁴ °C</tspan></text>
+  <text x="690" y="382" font-size="14" fill="#666666">pour N = 10 … 160</text>
+</svg>

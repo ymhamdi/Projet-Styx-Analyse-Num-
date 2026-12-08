@@ -4,8 +4,7 @@
 
 ### 101 °C à 0,90 m. Résolu, vérifié, tracé en une commande.
 
-Un script Scilab résout l'équation de la chaleur stationnaire sur 1 m, d²T/dx² = −q/k, avec un schéma centré à 3 points.<br>
-Il vérifie la matrice, compare chaque solution à la solution exacte, mesure l'ordre de convergence et trace tout sur un tableau de bord.
+Un script Scilab résout la chaleur stationnaire d²T/dx² = −q/k sur 1 m, avec un schéma centré à 3 points. Il vérifie la matrice, compare chaque solution à la solution exacte, mesure l'ordre de convergence et trace tout.
 
 **TP Analyse Numérique · INSAT**
 

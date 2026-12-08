@@ -30,6 +30,11 @@ prints 18 checks on the matrix; they are reported as such, never as "tests".
 | P11 | Repo | public; 1 commit (`3da2bd1`, Youssef El Mhamdi, 2026-12-08); 0 commits carry a `Co-authored-by` trailer | `gh repo view --json visibility`; `git log origin/main` | run 8 Dec |
 | P12 | AI use | the two scripts were written with Claude Code (Anthropic) in a session on 2026-12-08, then run and checked in Scilab 2027.0.0; the plot palette is the default categorical palette of Claude's chart guidance | this session; `main_dashboard.sce` lines 331–335 (`PAL`, `RAMP5`, `RAMP4`) | main |
 | P13 | Code size | 197 + 669 = 866 lines | `wc -l functions_chaleur.sci main_dashboard.sce` | main |
+| P14 | Team | Youssef El Mhamdi, sole author | owner's answer at Checkpoint 1 (8 Dec); `git log` shows one author | owner |
+| P15 | Event line | "TP Analyse Numérique · INSAT" | owner's answer at Checkpoint 1 (8 Dec) | owner |
+| P16 | Links | no demo video, no Volet 1 document to link | owner's answer at Checkpoint 1 (8 Dec) | owner |
+| P17 | "une barre de 1 m" | an illustration chosen by the owner: the TP defines a 1D domain of length L = 1 m, not a physical object | owner's answer at Checkpoint 1; P2, P3 | owner |
+| P18 | README images | `assets/readme/*.png` are byte copies of `outputs/` @ `3da2bd1` (frozen, so captions keep matching after a re-run) | `cp` from `outputs/`; same sizes as X4 | main |
 
 ## Results (q constant unless stated)
 
